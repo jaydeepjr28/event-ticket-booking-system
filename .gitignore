@@ -1,0 +1,64 @@
+# Python virtual environments
+.venv/
+venv/
+myenv/
+/env/
+backend/env/
+
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+*.egg
+
+# Testing, coverage & linters
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# Frontend / Node
+node_modules/
+dist/
+build/
+.next/
+out/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDEs & editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
