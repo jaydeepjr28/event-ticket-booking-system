@@ -14,12 +14,19 @@ def _validate_non_blank_text(value: str, *, field_label: str, max_length: int) -
     return stripped
 
 
-def _validate_strict_non_negative_int(value: object, *, field_label: str) -> int:
+def validate_strict_int(value: object, *, field_label: str, min_value: int = 0) -> int:
+    """Validate that value is a strict integer (not bool or float) >= min_value."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f"{field_label} must be a whole integer")
-    if value < 0:
-        raise ValueError(f"{field_label} must be non-negative")
+    if value < min_value:
+        if min_value == 0:
+            raise ValueError(f"{field_label} must be non-negative")
+        raise ValueError(f"{field_label} must be at least {min_value}")
     return value
+
+
+def _validate_strict_non_negative_int(value: object, *, field_label: str) -> int:
+    return validate_strict_int(value, field_label=field_label, min_value=0)
 
 
 class EventCreateRequest(BaseModel):
@@ -160,3 +167,14 @@ class DeleteEventResponse(BaseModel):
 
     message: str
     id: int
+
+
+class AddSeatsRequest(BaseModel):
+    """Payload for adding seats to an existing event."""
+
+    seats: int = Field(..., ge=1)
+
+    @field_validator("seats", mode="before")
+    @classmethod
+    def validate_seats(cls, value: object) -> int:
+        return validate_strict_int(value, field_label="seats", min_value=1)

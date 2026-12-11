@@ -162,6 +162,68 @@ Response (`200 OK`):
 
 Errors: `401` unauthenticated, `403` non-admin user, `404` event not found, `409` when existing bookings reference the event (booking history is preserved).
 
+### 6. Add Seats to an Event (Admin Only)
+
+`POST /api/events/{event_id}/add-seats` (requires `Authorization: Bearer <admin-token>`)
+
+Request:
+```json
+{
+  "seats": 50
+}
+```
+
+Response (`200 OK`):
+```json
+{
+  "id": 1,
+  "event_code": "CONF-2027",
+  "name": "Python Conf India",
+  "venue": "Pune Auditorium",
+  "category": "conference",
+  "event_datetime": "2027-06-15T10:00:00Z",
+  "ticket_price_paise": 175000,
+  "available_seats": 200,
+  "created_at": "2026-12-11 07:20:00"
+}
+```
+
+Errors: `401` unauthenticated, `403` non-admin user, `404` event not found, `422` invalid seat quantity (must be a whole integer `>= 1`).
+
+## Ticket Booking API
+
+### Book Tickets (Authenticated User)
+
+`POST /api/events/{event_id}/book` (requires `Authorization: Bearer <user-token>`)
+
+Reserves seats atomically using SQLite `BEGIN IMMEDIATE` transactions so concurrent requests cannot oversell remaining seats. The authenticated user is resolved strictly from the Bearer JWT, and `total_price_paise` is computed using integer arithmetic (`ticket_price_paise * tickets`).
+
+Request:
+```json
+{
+  "tickets": 2
+}
+```
+
+Response (`201 Created`):
+```json
+{
+  "id": 1,
+  "user_id": 2,
+  "event_id": 1,
+  "tickets": 2,
+  "total_price_paise": 350000,
+  "booked_at": "2026-12-11 10:55:00",
+  "status": "confirmed"
+}
+```
+
+Errors:
+- `401 Unauthorized`: missing or invalid Bearer JWT
+- `404 Not Found`: event does not exist
+- `409 Conflict`: insufficient available seats or event has already started
+- `422 Unprocessable Entity`: `tickets` is not a whole integer `>= 1`
+
 ## Running Tests
 
 ```bash

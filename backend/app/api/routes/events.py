@@ -6,6 +6,7 @@ from app.dependencies.auth import require_admin
 from app.dependencies.db import get_db
 from app.models.user import User
 from app.schemas.event import (
+    AddSeatsRequest,
     DeleteEventResponse,
     EventCreateRequest,
     EventResponse,
@@ -126,3 +127,22 @@ def delete_event(
         ) from exc
 
     return DeleteEventResponse(message="Event deleted successfully", id=event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse, status_code=status.HTTP_200_OK)
+def add_event_seats(
+    event_id: int,
+    payload: AddSeatsRequest,
+    _: User = Depends(require_admin),
+    connection: sqlite3.Connection = Depends(get_db),
+) -> EventResponse:
+    """Increase an event's available seat count (admin only)."""
+    try:
+        event = event_service.add_seats(connection, event_id, payload)
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+    return EventResponse.from_event(event)

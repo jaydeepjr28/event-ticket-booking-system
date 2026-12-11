@@ -7,7 +7,7 @@ from app.repositories.event_repository import (
     DuplicateEventCodeError,
     EventDeletionConflictError,
 )
-from app.schemas.event import EventCreateRequest, EventUpdateRequest
+from app.schemas.event import AddSeatsRequest, EventCreateRequest, EventUpdateRequest
 
 
 class EventNotFoundError(Exception):
@@ -208,3 +208,15 @@ def delete_event(connection: sqlite3.Connection, event_id: int) -> None:
 
     if not deleted:
         raise EventNotFoundError(f"Event {event_id} not found")
+
+
+def add_seats(
+    connection: sqlite3.Connection,
+    event_id: int,
+    payload: AddSeatsRequest,
+) -> Event:
+    """Increase an event's available seat count or raise EventNotFoundError."""
+    updated = event_repository.add_seats(connection, event_id, seats=payload.seats)
+    if updated is None:
+        raise EventNotFoundError(f"Event {event_id} not found")
+    return updated

@@ -1,6 +1,7 @@
 import sqlite3
 from typing import Any
 
+from app.db.transaction import immediate_transaction
 from app.models.event import Event
 
 EVENT_COLUMNS = (
@@ -214,3 +215,24 @@ def delete_event(connection: sqlite3.Connection, event_id: int) -> bool:
         raise
 
     return cursor.rowcount > 0
+
+
+def add_seats(
+    connection: sqlite3.Connection,
+    event_id: int,
+    *,
+    seats: int,
+) -> Event | None:
+    """Atomically add seats to an event inside an immediate write transaction."""
+    with immediate_transaction(connection):
+        cursor = connection.execute(
+            """
+            UPDATE events
+            SET available_seats = available_seats + ?
+            WHERE id = ?
+            """,
+            (seats, event_id),
+        )
+        if cursor.rowcount == 0:
+            return None
+        return get_event_by_id(connection, event_id)
