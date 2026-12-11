@@ -3,3 +3,6 @@ uvicorn[standard]
 pytest
 httpx
 python-dotenv
+pyjwt
+pwdlib[argon2]
+email-validator

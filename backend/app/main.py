@@ -1,10 +1,26 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+
+from app.api.routes.auth import router as auth_router
+from app.core.config import get_settings
+from app.db.init_db import initialize_database
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_database(get_settings().database_path)
+    yield
+
 
 app = FastAPI(
     title="Event Ticket Booking System",
     description="App for managing events ticket bookings",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
+
+app.include_router(auth_router)
 
 
 @app.get("/")
