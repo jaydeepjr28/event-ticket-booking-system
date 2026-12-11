@@ -224,6 +224,59 @@ Errors:
 - `409 Conflict`: insufficient available seats or event has already started
 - `422 Unprocessable Entity`: `tickets` is not a whole integer `>= 1`
 
+### Get My Bookings (Authenticated User)
+
+`GET /api/bookings/me` (requires `Authorization: Bearer <user-token>`)
+
+Returns the authenticated user's bookings (both `confirmed` and `cancelled`) joined with event details, ordered newest first (`booked_at DESC, id DESC`). Original booking-time `total_price_paise` is preserved even if the event's ticket price changes later. Returns `[]` if the user has no bookings.
+
+Response (`200 OK`):
+```json
+[
+  {
+    "id": 1,
+    "event_id": 1,
+    "event_name": "Python Conf India",
+    "event_code": "CONF-2027",
+    "venue": "Pune Auditorium",
+    "event_datetime": "2027-06-15T10:00:00Z",
+    "tickets": 2,
+    "total_price_paise": 350000,
+    "booked_at": "2026-12-11 10:55:00",
+    "status": "confirmed"
+  }
+]
+```
+
+Errors:
+- `401 Unauthorized`: missing or invalid Bearer JWT
+
+### Cancel Booking (Authenticated Owner)
+
+`POST /api/bookings/{booking_id}/cancel` (requires `Authorization: Bearer <user-token>`)
+
+Atomically transitions a `confirmed` booking owned by the authenticated user to `cancelled` and restores its booked `tickets` back to the event's `available_seats` inside a single SQLite `BEGIN IMMEDIATE` transaction. Concurrent or repeated cancellation attempts cannot restore seats more than once.
+
+Response (`200 OK`):
+```json
+{
+  "id": 1,
+  "user_id": 2,
+  "event_id": 1,
+  "tickets": 2,
+  "total_price_paise": 350000,
+  "booked_at": "2026-12-11 10:55:00",
+  "status": "cancelled"
+}
+```
+
+Errors:
+- `401 Unauthorized`: missing or invalid Bearer JWT
+- `403 Forbidden`: booking belongs to another user
+- `404 Not Found`: booking does not exist
+- `409 Conflict`: booking is already cancelled or the event has already started
+- `422 Unprocessable Entity`: invalid `booking_id` path parameter
+
 ## Running Tests
 
 ```bash
